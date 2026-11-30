@@ -2,17 +2,27 @@ version: '3'
 
 services:
   kali:
-    build: 
+    build:
       context: ./kali
     volumes:
       - ./kali/kali-files:/root
       - ./scripts:/root/scripts
-    network_mode: host
+      - ./kali/vpn:/root/vpn
+    networks:
+      - pentest-network
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
+    # Hält den Container am Leben, ohne einen Dienst zu starten.
+    # Einstieg: docker-compose exec kali bash
     command: /bin/bash -c "trap 'exit 0' INT; while true; do sleep 1; done"
 
   target:
-    build: 
+    build:
       context: ./target
+      args:
+        ROOT_PASSWORD: ${TARGET_ROOT_PASSWORD:-changeme123}
     volumes:
       - ./target/target-files:/root
     networks:

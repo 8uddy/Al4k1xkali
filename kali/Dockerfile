@@ -1,14 +1,18 @@
-# Verwenden Sie das neueste Kali Linux-Image als Basis
+# Kali-Angreifer-Container für das Lab.
 FROM kalilinux/kali-rolling:latest
 
-# Aktualisieren Sie die Paketliste und führen Sie ein Upgrade durch
 RUN apt-get update && apt-get upgrade -y
 
-# Installieren Sie nmap und metasploit-framework
-RUN apt-get install -y net-tools nano iputils-ping nmap metasploit-framework hydra
+# Pentest-Tools + Python für die mitgelieferten Skripte (scripts/) + OpenVPN für HTB
+RUN apt-get install -y \
+    net-tools nano iputils-ping \
+    nmap metasploit-framework hydra \
+    openvpn \
+    python3 python3-pip
 
-# Festlegen des Arbeitsverzeichnisses
+COPY scripts/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
+
 WORKDIR /root
 
-# Setzen Sie die Standardinteraktion auf Bash
 CMD ["/bin/bash"]

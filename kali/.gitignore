@@ -1,1 +1,8 @@
-.kali-files/
+# Laufzeit-/Nutzdaten des Kali-Containers nicht committen (History, Loot, Wortlisten).
+# Der Ordner selbst bleibt über .gitkeep erhalten, damit docker-compose ihn mounten kann.
+kali-files/*
+!kali-files/.gitkeep
+
+# Eigene HTB-VPN-Konfiguration ist personenbezogen -> niemals committen.
+vpn/*
+!vpn/.gitkeep

@@ -1,52 +1,55 @@
+#!/usr/bin/env python3
+"""Ver-/entschlüsselt eine Datei symmetrisch mit Fernet (nur für Lab-/Lernzwecke).
+
+Nutzung:
+    python3 crypt_file.py encrypt DATEI [--key secret.key]
+    python3 crypt_file.py decrypt DATEI [--key secret.key]
+"""
+import argparse
+from pathlib import Path
+
 from cryptography.fernet import Fernet
-import os
 
-def generate_key():
-    # Schlüssel generieren
+
+def generate_key(key_path: Path) -> bytes:
     key = Fernet.generate_key()
-    with open("secret.key", "wb") as key_file:
-        key_file.write(key)
-
-def load_key():
-    # Lädt den Schlüssel aus der Datei secret.key
-    return open("secret.key", "rb").read()
-
-def encrypt(filename, key):
-    # Verwendet den Schlüssel um die angegebene Datei zu verschlüsseln
-    f = Fernet(key)
-
-    with open(filename, "rb") as file:
-        # Datei lesen
-        file_data = file.read()
-
-    # Daten verschlüsseln
-    encrypted_data = f.encrypt(file_data)
-
-    # Verschlüsselte Daten schreiben
-    with open(filename, "wb") as file:
-        file.write(encrypted_data)
+    key_path.write_bytes(key)
+    return key
 
 
-def decrypt(filename, key):
-    # Verwendet den Schlüssel um die angegebene Datei zu entschlüsseln
-    f = Fernet(key)
-
-    with open(filename, "rb") as file:
-        # Datei lesen
-        encrypted_data = file.read()
-
-    # Daten entschlüsseln
-    decrypted_data = f.decrypt(encrypted_data)
-
-    # Entschlüsselte Daten schreiben
-    with open(filename, "wb") as file:
-        file.write(decrypted_data)
+def load_or_create_key(key_path: Path) -> bytes:
+    if key_path.exists():
+        return key_path.read_bytes()
+    print(f"Kein Schlüssel unter {key_path} gefunden - erzeuge einen neuen.")
+    return generate_key(key_path)
 
 
+def encrypt(file_path: Path, key: bytes) -> None:
+    fernet = Fernet(key)
+    data = file_path.read_bytes()
+    file_path.write_bytes(fernet.encrypt(data))
 
-#generate_key()
-key = load_key()
-encrypt("test.txt", key)  # Ersetzen Sie "test.txt" durch den Dateinamen, den Sie verschlüsseln möchten
 
-#key = load_key()
-#decrypt("test.txt", key)  # Ersetzen Sie "test.txt" durch den Dateinamen, den Sie entschlüsseln möchten
+def decrypt(file_path: Path, key: bytes) -> None:
+    fernet = Fernet(key)
+    data = file_path.read_bytes()
+    file_path.write_bytes(fernet.decrypt(data))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["encrypt", "decrypt"])
+    parser.add_argument("file", type=Path)
+    parser.add_argument("--key", type=Path, default=Path("secret.key"))
+    args = parser.parse_args()
+
+    key = load_or_create_key(args.key)
+    if args.action == "encrypt":
+        encrypt(args.file, key)
+    else:
+        decrypt(args.file, key)
+    print(f"{args.action} abgeschlossen: {args.file}")
+
+
+if __name__ == "__main__":
+    main()

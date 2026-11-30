@@ -1,0 +1,4 @@
+paramiko
+requests
+beautifulsoup4
+cryptography

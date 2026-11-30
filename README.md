@@ -1,50 +1,56 @@
-# 🚀 Al4k1xkali - Your One-Stop Pen Testing Playground 🛡️
+# Al4k1xkali — Pentest-Lab in Docker Compose
 
-Welcome to Al4k1xkali! This wicked Docker-Compose-based pen-testing lab is locked and loaded with the following:
+Isoliertes Lab zum Üben von Pentesting-Grundlagen: ein Kali-Angreifer, ein
+verwundbares Ziel und DVWA, alle im selben Docker-Netzwerk. Der Kali-Container
+kann zusätzlich per OpenVPN mit Hack The Box verbunden werden, um echte
+Machines anzugreifen.
 
-- **Kali**: This ain't just any Docker container, it's armed with Kali Linux, the Swiss Army knife of pen testing. It's got your back!
-- **Target**: An intentionally vulnerable Docker container that serves as your testing target. It's begging to be hacked!
-- **DVWA**: The notorious Damn Vulnerable Web Application (DVWA), a PHP/MySQL web server with intentional vulnerabilities. It's a hacker's playground! 
-- **scripts**: Toolsets for pentesting and server-maintainance! 
+## Services
 
-## 💻 Prerequisites
+| Service | Rolle |
+|---|---|
+| `kali`   | Angreifer (nmap, hydra, metasploit, openvpn, Python-Skripte aus `scripts/`) |
+| `target` | Einfaches SSH-Ziel |
+| `dvwa`   | Damn Vulnerable Web Application (verwundbare PHP/MySQL-App) |
 
-You need to be geared up with:
-
-- Docker
-- Docker-Compose
-
-## 🚀 Getting Started
-
-To fire up the Al4k1xkali lab, all you gotta do is cruise to the project directory and run the `start.sh` script like a boss:
+## Start (eigenes Lab)
 
 ```bash
-./start.sh
+cp .env.example .env   # eigenes Root-Passwort für "target" eintragen
+./kali/start.sh         # oder: docker-compose up -d --build
+docker-compose exec kali bash
 ```
 
-or 
+DVWA ist danach unter `http://localhost` erreichbar (Login `admin` / `password`,
+Reset der Zugangsdaten siehe unten).
 
-```bash
-docker-compose up -d
-```
+## Gegen eine echte HTB-Machine testen
 
-## ⚠️ Caution
+1. Eigene VPN-Konfiguration von https://app.hackthebox.com/access herunterladen
+   (Starting Point, eine Machine oder ein Pro Lab — jeweils eigene `.ovpn`-Datei).
+2. Datei nach `kali/vpn/` legen (ist in `.gitignore`, wird nie committed).
+3. Lab starten (siehe oben), dann in einer eigenen Shell/Fenster:
+   ```bash
+   docker-compose exec kali scripts/connect_htb.sh
+   ```
+4. In einer zweiten Shell gegen die Ziel-IP der Machine arbeiten:
+   ```bash
+   docker-compose exec kali bash
+   scripts/nmap_scan.sh 10.10.11.XXX
+   ```
 
-This lab is bursting with security vulnerabilities, so handle with care! It's meant for a safe, isolated environment and NOT for a production setup or a network housing sensitive data. Play safe!
+## Details
 
-### Installation Guide 
+- [`kali/`](kali/README.md) — Angreifer-Container
+- [`target/`](target/README.md) — Ziel-Container
+- [`scripts/`](scripts/README.md) — Pentest-/Lab-Skripte
 
-chmod +x start.sh
+## ⚠️ Nur für die eigene, isolierte Lab-Umgebung bzw. autorisierte HTB-Ziele
 
+Nicht gegen fremde oder produktive Systeme einsetzen.
 
-## 📚 References 
+## Referenzen
 
-
-### DVWA
-- https://hub.docker.com/r/vulnerables/web-dvwa
-- https://github.com/digininja/DVWA/tree/master/vulnerabilities
-You can also use this to reset the administrator credentials ("admin // password") at any stage.
-
-
-
-##### Remember to always stay safe and have fun exploring! 👨‍💻👩‍💻
+- DVWA Image: https://hub.docker.com/r/vulnerables/web-dvwa
+- DVWA Source + Schwachstellen: https://github.com/digininja/DVWA/tree/master/vulnerabilities
+- HTB Access/VPN: https://app.hackthebox.com/access
