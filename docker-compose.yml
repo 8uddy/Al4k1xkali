@@ -7,6 +7,7 @@ services:
       - ./kali/kali-files:/root
       - ./scripts:/root/scripts
       - ./kali/vpn:/root/vpn
+      - ./data:/root/data            # gemeinsamer Angriffs-Event-Log (events.jsonl)
     networks:
       - pentest-network
     cap_add:
@@ -17,6 +18,8 @@ services:
     # Einstieg: docker-compose exec kali bash
     command: /bin/bash -c "trap 'exit 0' INT; while true; do sleep 1; done"
 
+  # --- Angriffsziele: starten nur, wenn ihr Profil aktiv ist (siehe lab.sh) ---
+
   target:
     build:
       context: ./target
@@ -26,6 +29,7 @@ services:
       - ./target/target-files:/root
     networks:
       - pentest-network
+    profiles: ["base"]
 
   dvwa:
     image: vulnerables/web-dvwa
@@ -37,6 +41,7 @@ services:
       - MYSQL_DATABASE=dvwa
     ports:
       - "80:80"
+    profiles: ["base"]
 
 networks:
   pentest-network:
