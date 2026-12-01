@@ -1,9 +1,11 @@
 # Al4k1xkali — Pentest-Lab in Docker Compose
 
-Isoliertes Lab zum Üben von Pentesting-Grundlagen: ein Kali-Angreifer, ein
-verwundbares Ziel und DVWA, alle im selben Docker-Netzwerk. Der Kali-Container
-kann zusätzlich per OpenVPN mit Hack The Box verbunden werden, um echte
-Machines anzugreifen.
+Isoliertes Lab zum Üben von Pentesting-Grundlagen: ein immer laufender
+Kali-Angreifer, umschaltbare Angriffsziele (SSH-Ziel, DVWA, OWASP Juice Shop,
+ein verwundbares SSH/FTP-Ziel und ein simuliertes IoT-Gerät) und ein
+Echtzeit-Dashboard, alle im selben Docker-Netzwerk. Angriffe lassen sich als
+pcap mitschneiden; der Kali-Container kann zusätzlich per OpenVPN mit Hack The
+Box verbunden werden, um echte Machines anzugreifen.
 
 ## Services
 
@@ -46,6 +48,14 @@ DVWA ist bei aktivem `base`-Profil unter `http://localhost` erreichbar
 Jeder Angriff der mitgelieferten Skripte wird in `data/events.jsonl` protokolliert
 (Grundlage für das Echtzeit-Dashboard).
 
+## Dashboard
+
+Unter `http://localhost:8080` zeigt das [Dashboard](dashboard/README.md) in
+Echtzeit, welche Instanzen laufen, welche Angriffe stattfinden (aus den
+Skript-Events **und** dem Parsen der Ziel-Logs), die pcap-Mitschnitte und einen
+`obsidian://`-Link zur passenden Wissensnotiz je Angriffstyp. Vault-Name und
+Notiz-Ordner werden in `.env` gesetzt (`OBSIDIAN_*`).
+
 ## Gegen eine echte HTB-Machine testen
 
 1. Eigene VPN-Konfiguration von https://app.hackthebox.com/access herunterladen
@@ -53,11 +63,11 @@ Jeder Angriff der mitgelieferten Skripte wird in `data/events.jsonl` protokollie
 2. Datei nach `kali/vpn/` legen (ist in `.gitignore`, wird nie committed).
 3. Lab starten (siehe oben), dann in einer eigenen Shell/Fenster:
    ```bash
-   docker-compose exec kali scripts/connect_htb.sh
+   docker compose exec kali scripts/connect_htb.sh
    ```
 4. In einer zweiten Shell gegen die Ziel-IP der Machine arbeiten:
    ```bash
-   docker-compose exec kali bash
+   ./lab.sh shell
    scripts/nmap_scan.sh 10.10.11.XXX
    ```
 
@@ -91,7 +101,7 @@ Beide schreiben pcaps nach `data/captures/` (gitignored). Im Dashboard unter
 - [`targets/vuln-ssh/`](targets/vuln-ssh/README.md) — verwundbares SSH/FTP-Ziel
 - [`targets/iot/`](targets/iot/README.md) — simuliertes IoT-Gerät
 - [`targets/sniffer/`](targets/sniffer/) — Traffic-Sniffer (pcap)
-- [`dashboard/`](dashboard/) — Echtzeit-Dashboard (Flask + SSE)
+- [`dashboard/`](dashboard/README.md) — Echtzeit-Dashboard (Flask + SSE)
 - [`scripts/`](scripts/README.md) — Pentest-/Lab-Skripte
 
 ## Änderungen beitragen
