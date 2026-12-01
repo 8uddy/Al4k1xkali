@@ -1,0 +1,11 @@
+{
+  "_comment": "attack_type/tool -> Obsidian-Notizname (ohne .md) im konfigurierten KB-Unterordner. Anpassen an deine eigenen Notizen.",
+  "ssh-login": "SSH Brute Force",
+  "ssh-bruteforce": "SSH Brute Force",
+  "web-bruteforce": "Web Login Brute Force",
+  "sqli": "SQL Injection",
+  "xss": "Cross-Site Scripting",
+  "nmap": "Nmap Scanning",
+  "scan": "Nmap Scanning",
+  "default": "Cybersecurity"
+}

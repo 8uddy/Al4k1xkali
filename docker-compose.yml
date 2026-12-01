@@ -18,6 +18,22 @@ services:
     # Einstieg: docker-compose exec kali bash
     command: /bin/bash -c "trap 'exit 0' INT; while true; do sleep 1; done"
 
+  # Echtzeit-Dashboard (laeuft immer): Instanz-Status + Angriffe + Obsidian-Links.
+  dashboard:
+    build:
+      context: ./dashboard
+    ports:
+      - "${DASHBOARD_PORT:-8080}:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # Container-Status lesen
+      - ./data:/data:ro                                # events.jsonl lesen
+    environment:
+      - COMPOSE_PROJECT=al4k1xkali
+      - OBSIDIAN_VAULT_NAME=${OBSIDIAN_VAULT_NAME:-Obsidian Vault}
+      - OBSIDIAN_KB_SUBDIR=${OBSIDIAN_KB_SUBDIR:-Cybersecurity}
+    networks:
+      - pentest-network
+
   # --- Angriffsziele: starten nur, wenn ihr Profil aktiv ist (siehe lab.sh) ---
 
   target:
