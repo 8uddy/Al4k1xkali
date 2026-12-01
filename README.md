@@ -7,11 +7,17 @@ Machines anzugreifen.
 
 ## Services
 
-| Service | Rolle |
-|---|---|
-| `kali`   | Angreifer (nmap, hydra, metasploit, openvpn, Python-Skripte aus `scripts/`) |
-| `target` | Einfaches SSH-Ziel |
-| `dvwa`   | Damn Vulnerable Web Application (verwundbare PHP/MySQL-App) |
+| Service | Profil | Rolle |
+|---|---|---|
+| `kali`      | — (immer an) | Angreifer (nmap, hydra, metasploit, openvpn, Python-Skripte aus `scripts/`) |
+| `dashboard` | — (immer an) | Echtzeit-Dashboard, `http://localhost:8080` |
+| `target`    | `base`   | Einfaches SSH-Ziel |
+| `dvwa`      | `base`   | Damn Vulnerable Web Application (`http://localhost`) |
+| `juiceshop` | `juice`  | OWASP Juice Shop (`http://localhost:3000`) |
+| `vuln-ssh`  | `sshftp` | Verwundbares SSH/FTP-Ziel (schwache Creds, anon FTP) |
+| `iot`       | `iot`    | Simuliertes IoT-Gerät (Web-Admin `http://localhost:8081` + Telnet) |
+
+Profile mit `./lab.sh up base juice iot sshftp` zuschalten (siehe unten).
 
 ## Start (eigenes Lab)
 
@@ -57,7 +63,10 @@ Jeder Angriff der mitgelieferten Skripte wird in `data/events.jsonl` protokollie
 ## Details
 
 - [`kali/`](kali/README.md) — Angreifer-Container
-- [`target/`](target/README.md) — Ziel-Container
+- [`target/`](target/README.md) — einfaches SSH-Ziel
+- [`targets/vuln-ssh/`](targets/vuln-ssh/README.md) — verwundbares SSH/FTP-Ziel
+- [`targets/iot/`](targets/iot/README.md) — simuliertes IoT-Gerät
+- [`dashboard/`](dashboard/) — Echtzeit-Dashboard (Flask + SSE)
 - [`scripts/`](scripts/README.md) — Pentest-/Lab-Skripte
 
 ## ⚠️ Nur für die eigene, isolierte Lab-Umgebung bzw. autorisierte HTB-Ziele

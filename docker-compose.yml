@@ -59,6 +59,31 @@ services:
       - "80:80"
     profiles: ["base"]
 
+  juiceshop:
+    image: bkimminich/juice-shop
+    networks:
+      - pentest-network
+    ports:
+      - "3000:3000"      # im Browser: http://localhost:3000
+    profiles: ["juice"]
+
+  vuln-ssh:
+    build:
+      context: ./targets/vuln-ssh
+    networks:
+      - pentest-network
+    # Kein Host-Port: wird aus dem kali-Container angegriffen (vuln-ssh:22 / :21).
+    profiles: ["sshftp"]
+
+  iot:
+    build:
+      context: ./targets/iot
+    networks:
+      - pentest-network
+    ports:
+      - "8081:80"        # Web-Admin im Browser: http://localhost:8081
+    profiles: ["iot"]
+
 networks:
   pentest-network:
     driver: bridge

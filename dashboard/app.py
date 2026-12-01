@@ -51,6 +51,7 @@ LOG_PATTERNS = [
     (re.compile(r"Accepted password", re.I), "ssh-login", "SSH: erfolgreicher Login"),
     (re.compile(r"authentication failure", re.I), "ssh-bruteforce", "SSH: Auth-Fehler"),
     (re.compile(r"POST /login", re.I), "web-bruteforce", "Web: Login-Versuch"),
+    (re.compile(r"GET /ping", re.I), "command-injection", "IoT: Ping-Diagnose aufgerufen"),
 ]
 
 # --- SSE-Broadcast -------------------------------------------------------------
