@@ -23,10 +23,11 @@ fi
 PROFILES_INFO="base|target (SSH) + dvwa (Web)  — Basis-Lab
 juice|OWASP Juice Shop (Web)
 iot|Custom IoT-Geraet (Web-Admin + Telnet)
-sshftp|Verwundbarer SSH/FTP-Dienst"
+sshftp|Verwundbarer SSH/FTP-Dienst
+sniff|Traffic-Sniffer fuers Ziel SNIFF_TARGET (pcap -> data/captures/)"
 
 # Alle bekannten Profile fuer 'down' (damit auch zugeschaltete Ziele entfernt werden).
-ALL_PROFILE_ARGS=(--profile base --profile juice --profile iot --profile sshftp)
+ALL_PROFILE_ARGS=(--profile base --profile juice --profile iot --profile sshftp --profile sniff)
 
 usage() {
     cat <<'EOF'

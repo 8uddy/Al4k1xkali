@@ -84,6 +84,22 @@ services:
       - "8081:80"        # Web-Admin im Browser: http://localhost:8081
     profiles: ["iot"]
 
+  # Traffic-Sniffer: teilt die Netns eines Ziels (SNIFF_TARGET, Standard "target")
+  # und schreibt dessen kompletten Verkehr als pcap nach data/captures/.
+  # Docker-Bridge isoliert Unicast -> daher netns-share statt eigenem Port.
+  sniffer:
+    build:
+      context: ./targets/sniffer
+    network_mode: "service:${SNIFF_TARGET:-target}"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      - SNIFF_TARGET=${SNIFF_TARGET:-target}
+    volumes:
+      - ./data:/data
+    profiles: ["sniff"]
+
 networks:
   pentest-network:
     driver: bridge
