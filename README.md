@@ -7,11 +7,18 @@ Machines anzugreifen.
 
 ## Services
 
-| Service | Rolle |
-|---|---|
-| `kali`   | Angreifer (nmap, hydra, metasploit, openvpn, Python-Skripte aus `scripts/`) |
-| `target` | Einfaches SSH-Ziel |
-| `dvwa`   | Damn Vulnerable Web Application (verwundbare PHP/MySQL-App) |
+| Service | Profil | Rolle |
+|---|---|---|
+| `kali`      | — (immer an) | Angreifer (nmap, hydra, metasploit, openvpn, Python-Skripte aus `scripts/`) |
+| `dashboard` | — (immer an) | Echtzeit-Dashboard, `http://localhost:8080` |
+| `target`    | `base`   | Einfaches SSH-Ziel |
+| `dvwa`      | `base`   | Damn Vulnerable Web Application (`http://localhost`) |
+| `juiceshop` | `juice`  | OWASP Juice Shop (`http://localhost:3000`) |
+| `vuln-ssh`  | `sshftp` | Verwundbares SSH/FTP-Ziel (schwache Creds, anon FTP) |
+| `iot`       | `iot`    | Simuliertes IoT-Gerät (Web-Admin `http://localhost:8081` + Telnet) |
+| `sniffer`   | `sniff`  | Traffic-Sniffer: schneidet den Verkehr eines Ziels als pcap mit |
+
+Profile mit `./lab.sh up base juice iot sshftp` zuschalten (siehe unten).
 
 ## Start (eigenes Lab)
 
@@ -54,10 +61,37 @@ Jeder Angriff der mitgelieferten Skripte wird in `data/events.jsonl` protokollie
    scripts/nmap_scan.sh 10.10.11.XXX
    ```
 
+## Traffic mitschneiden
+
+Die Docker-Bridge isoliert Unicast zwischen Containern — ein einfacher Sniffer
+daneben sähe den Verkehr *zwischen* Instanzen nicht. Zwei Wege:
+
+**A) Angreifer-Sicht (aus kali, on demand):**
+
+```bash
+./lab.sh shell
+scripts/sniff.sh 30            # 30s alles mitschneiden
+scripts/sniff.sh 60 host target  # nur Verkehr zu/von "target"
+```
+
+**B) Ziel-Sicht (kompletter Verkehr eines Ziels):** Der `sniffer` teilt die
+Netzwerk-Namespace des Ziels `SNIFF_TARGET` (Standard `target`):
+
+```bash
+SNIFF_TARGET=dvwa ./lab.sh up base sniff
+```
+
+Beide schreiben pcaps nach `data/captures/` (gitignored). Im Dashboard unter
+**Mitschnitte** gelistet und per Klick herunterladbar — mit Wireshark öffnen.
+
 ## Details
 
 - [`kali/`](kali/README.md) — Angreifer-Container
-- [`target/`](target/README.md) — Ziel-Container
+- [`target/`](target/README.md) — einfaches SSH-Ziel
+- [`targets/vuln-ssh/`](targets/vuln-ssh/README.md) — verwundbares SSH/FTP-Ziel
+- [`targets/iot/`](targets/iot/README.md) — simuliertes IoT-Gerät
+- [`targets/sniffer/`](targets/sniffer/) — Traffic-Sniffer (pcap)
+- [`dashboard/`](dashboard/) — Echtzeit-Dashboard (Flask + SSE)
 - [`scripts/`](scripts/README.md) — Pentest-/Lab-Skripte
 
 ## Änderungen beitragen

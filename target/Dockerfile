@@ -13,4 +13,6 @@ RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/
 
 WORKDIR /root
 EXPOSE 22
-CMD ["/usr/sbin/sshd", "-D"]
+# -e: Logs (inkl. "Failed password") nach stderr -> von `docker logs` erfassbar,
+# damit das Dashboard Angriffe aus den Ziel-Logs erkennen kann.
+CMD ["/usr/sbin/sshd", "-D", "-e"]

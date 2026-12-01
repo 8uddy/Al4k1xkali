@@ -7,6 +7,7 @@ RUN apt-get update && apt-get upgrade -y
 RUN apt-get install -y \
     net-tools nano iputils-ping \
     nmap metasploit-framework hydra \
+    tcpdump \
     openvpn \
     python3 python3-pip
 
