@@ -5,6 +5,8 @@
   "web-bruteforce": "Web Login Brute Force",
   "sqli": "SQL Injection",
   "xss": "Cross-Site Scripting",
+  "command-injection": "Command Injection",
+  "telnet": "Telnet Default Credentials",
   "nmap": "Nmap Scanning",
   "scan": "Nmap Scanning",
   "default": "Cybersecurity"
