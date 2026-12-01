@@ -41,7 +41,10 @@ ROLES = {
     "juiceshop": ("Web-Ziel (Juice Shop)", "target"),
     "iot": ("IoT-Geraet", "target"),
     "vuln-ssh": ("SSH/FTP-Ziel", "target"),
+    "sniffer": ("Traffic-Sniffer", "infra"),
 }
+
+CAPTURES_DIR = Path(os.environ.get("CAPTURES_DIR", "/data/captures"))
 
 # Muster, die in Ziel-Logs auf einen Angriff hindeuten.
 # (regex, attack_type, kurze Beschreibung)
@@ -273,6 +276,34 @@ def api_status():
 @app.route("/api/events")
 def api_events():
     return jsonify(read_recent_events())
+
+
+@app.route("/api/captures")
+def api_captures():
+    """Listet die pcap-Mitschnitte in data/captures/ (neueste zuerst)."""
+    out = []
+    try:
+        files = sorted(CAPTURES_DIR.glob("*.pcap*"),
+                       key=lambda p: p.stat().st_mtime, reverse=True)
+    except OSError:
+        files = []
+    for p in files[:30]:
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        out.append({
+            "name": p.name,
+            "size_kb": round(st.st_size / 1024, 1),
+            "mtime": datetime.fromtimestamp(st.st_mtime, timezone.utc).isoformat(timespec="seconds"),
+        })
+    return jsonify(out)
+
+
+@app.route("/captures/<path:name>")
+def captures_download(name):
+    # send_from_directory schuetzt vor Path-Traversal.
+    return send_from_directory(CAPTURES_DIR, name, as_attachment=True)
 
 
 @app.route("/stream")

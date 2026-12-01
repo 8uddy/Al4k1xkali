@@ -50,6 +50,14 @@
   .kb a{color:var(--accent);text-decoration:none;font-size:12px}
   .kb a:hover{text-decoration:underline}
   .empty{padding:18px 14px;color:var(--muted)}
+  .caps{padding:6px 0}
+  .cap{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:baseline;
+       padding:8px 14px;border-bottom:1px solid #21262d}
+  .cap:last-child{border-bottom:none}
+  .cap a{color:var(--accent);text-decoration:none;font-family:ui-monospace,monospace;font-size:13px}
+  .cap a:hover{text-decoration:underline}
+  .cap .sz{color:var(--muted);font-size:12px;font-family:ui-monospace,monospace}
+  .cap .tm{color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
@@ -66,6 +74,10 @@
   <section>
     <h2>Angriffe (live)</h2>
     <div class="feed" id="feed"><div class="empty">noch keine Events</div></div>
+  </section>
+  <section style="grid-column:1/-1">
+    <h2>Mitschnitte (pcap)</h2>
+    <div class="caps" id="caps"><div class="empty">keine Mitschnitte — <code>scripts/sniff.sh</code> oder Profil <code>sniff</code></div></div>
   </section>
 </main>
 <script>
@@ -119,8 +131,26 @@ function addEvent(ev, prepend=true){
   while(feed.children.length > 200) feed.removeChild(feed.lastChild);
 }
 
+async function renderCaptures(){
+  const el = document.getElementById("caps");
+  let list = [];
+  try{ list = await (await fetch("/api/captures")).json(); }catch(e){ return; }
+  if(!list.length){
+    el.innerHTML = '<div class="empty">keine Mitschnitte — <code>scripts/sniff.sh</code> oder Profil <code>sniff</code></div>';
+    return;
+  }
+  el.innerHTML = list.map(c => `
+    <div class="cap">
+      <a href="/captures/${encodeURIComponent(c.name)}" title="pcap herunterladen">⤓ ${c.name}</a>
+      <span class="sz">${c.size_kb} KB</span>
+      <span class="tm">${fmtTime(c.mtime)}</span>
+    </div>`).join("");
+}
+
 async function boot(){
   try{ CFG = await (await fetch("/api/config")).json(); }catch(e){}
+  renderCaptures();
+  setInterval(renderCaptures, 5000);
   const es = new EventSource("/stream");
   const meta = document.getElementById("meta");
   const live = document.getElementById("live");

@@ -16,6 +16,7 @@ Machines anzugreifen.
 | `juiceshop` | `juice`  | OWASP Juice Shop (`http://localhost:3000`) |
 | `vuln-ssh`  | `sshftp` | Verwundbares SSH/FTP-Ziel (schwache Creds, anon FTP) |
 | `iot`       | `iot`    | Simuliertes IoT-Gerät (Web-Admin `http://localhost:8081` + Telnet) |
+| `sniffer`   | `sniff`  | Traffic-Sniffer: schneidet den Verkehr eines Ziels als pcap mit |
 
 Profile mit `./lab.sh up base juice iot sshftp` zuschalten (siehe unten).
 
@@ -60,12 +61,36 @@ Jeder Angriff der mitgelieferten Skripte wird in `data/events.jsonl` protokollie
    scripts/nmap_scan.sh 10.10.11.XXX
    ```
 
+## Traffic mitschneiden
+
+Die Docker-Bridge isoliert Unicast zwischen Containern — ein einfacher Sniffer
+daneben sähe den Verkehr *zwischen* Instanzen nicht. Zwei Wege:
+
+**A) Angreifer-Sicht (aus kali, on demand):**
+
+```bash
+./lab.sh shell
+scripts/sniff.sh 30            # 30s alles mitschneiden
+scripts/sniff.sh 60 host target  # nur Verkehr zu/von "target"
+```
+
+**B) Ziel-Sicht (kompletter Verkehr eines Ziels):** Der `sniffer` teilt die
+Netzwerk-Namespace des Ziels `SNIFF_TARGET` (Standard `target`):
+
+```bash
+SNIFF_TARGET=dvwa ./lab.sh up base sniff
+```
+
+Beide schreiben pcaps nach `data/captures/` (gitignored). Im Dashboard unter
+**Mitschnitte** gelistet und per Klick herunterladbar — mit Wireshark öffnen.
+
 ## Details
 
 - [`kali/`](kali/README.md) — Angreifer-Container
 - [`target/`](target/README.md) — einfaches SSH-Ziel
 - [`targets/vuln-ssh/`](targets/vuln-ssh/README.md) — verwundbares SSH/FTP-Ziel
 - [`targets/iot/`](targets/iot/README.md) — simuliertes IoT-Gerät
+- [`targets/sniffer/`](targets/sniffer/) — Traffic-Sniffer (pcap)
 - [`dashboard/`](dashboard/) — Echtzeit-Dashboard (Flask + SSE)
 - [`scripts/`](scripts/README.md) — Pentest-/Lab-Skripte
 
