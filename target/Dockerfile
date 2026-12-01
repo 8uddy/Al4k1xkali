@@ -3,7 +3,7 @@ FROM ubuntu:latest
 
 RUN apt-get update && apt-get upgrade -y
 RUN apt-get install -y net-tools nano iputils-ping openssh-server
-RUN mkdir /var/run/sshd
+RUN mkdir -p /var/run/sshd
 
 # Root-Passwort beim Build setzen (siehe .env.example -> TARGET_ROOT_PASSWORD),
 # niemals ein echtes Passwort fest hier eintragen.

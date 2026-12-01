@@ -1,9 +1,8 @@
-version: '3'
-
 services:
   kali:
     build:
-      context: ./kali
+      context: .
+      dockerfile: kali/Dockerfile
     volumes:
       - ./kali/kali-files:/root
       - ./scripts:/root/scripts
