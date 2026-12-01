@@ -45,6 +45,19 @@ Reset der Zugangsdaten siehe unten).
 - [`target/`](target/README.md) — Ziel-Container
 - [`scripts/`](scripts/README.md) — Pentest-/Lab-Skripte
 
+## Änderungen beitragen
+
+`develop` ist geschützt (Branch Protection: Änderungen nur per Pull Request).
+Nicht direkt auf `develop` pushen — stattdessen Feature-Branch + PR:
+
+```bash
+# Änderungen machen, dann:
+scripts/new_pr.sh fix/mein-thema "Kurze Beschreibung der Änderung"
+```
+
+Das Skript legt den Feature-Branch an, committet, pusht via SSH und öffnet den
+PR (per `gh`, sonst gibt es einen Compare-Link zum Klicken aus).
+
 ## ⚠️ Nur für die eigene, isolierte Lab-Umgebung bzw. autorisierte HTB-Ziele
 
 Nicht gegen fremde oder produktive Systeme einsetzen.
