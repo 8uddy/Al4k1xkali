@@ -1,12 +1,10 @@
 #!/bin/bash
-# Von Finder per Doppelklick gestartet: pusht die lokalen Commits und startet das Lab.
+# Von Finder per Doppelklick gestartet: startet das Lab.
+# Hinweis: develop ist geschuetzt -> nicht mehr direkt pushen.
+# Fuer Code-Aenderungen: scripts/new_pr.sh <branch> "<nachricht>" (Feature-Branch + PR).
 cd "$(dirname "$0")"
 set -e
 
-echo "== git push =="
-git push origin develop
-
-echo
 echo "== docker-compose up -d --build =="
 docker-compose up -d --build
 
@@ -16,4 +14,4 @@ docker-compose ps
 
 echo
 echo "Fertig. Dieses Fenster kann geschlossen werden."
-read -p "Enter zum Schließen ..." _
+read -p "Enter zum Schliessen ..." _
