@@ -15,14 +15,29 @@ Machines anzugreifen.
 
 ## Start (eigenes Lab)
 
+`kali` läuft immer. Die Angriffsziele hängen an **Docker-Compose-Profilen** und
+starten nur, wenn ihr Profil aktiviert wird. Gesteuert wird alles über `lab.sh`:
+
 ```bash
-cp .env.example .env   # eigenes Root-Passwort für "target" eintragen
-./kali/start.sh         # oder: docker-compose up -d --build
-docker-compose exec kali bash
+cp .env.example .env     # eigenes Root-Passwort für "target" eintragen
+./lab.sh up              # startet kali + Basis-Ziele (target, dvwa)
+./lab.sh shell           # in den kali-Container
 ```
 
-DVWA ist danach unter `http://localhost` erreichbar (Login `admin` / `password`,
-Reset der Zugangsdaten siehe unten).
+Weitere Profile zuschalten, Status ansehen, stoppen:
+
+```bash
+./lab.sh targets         # verfügbare Profile/Ziele auflisten
+./lab.sh up base juice   # Basis-Lab + OWASP Juice Shop
+./lab.sh status          # Container-Status
+./lab.sh down            # alles stoppen
+```
+
+DVWA ist bei aktivem `base`-Profil unter `http://localhost` erreichbar
+(Login `admin` / `password`, Reset der Zugangsdaten siehe unten).
+
+Jeder Angriff der mitgelieferten Skripte wird in `data/events.jsonl` protokolliert
+(Grundlage für das Echtzeit-Dashboard).
 
 ## Gegen eine echte HTB-Machine testen
 

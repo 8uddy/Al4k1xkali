@@ -21,3 +21,8 @@ fi
 echo "Starte Scan von $TARGET ..."
 nmap -v -A "$TARGET" | tee "$OUTPUT_FILE"
 echo "Fertig. Ergebnisse: $OUTPUT_FILE"
+
+# Event fuers Dashboard protokollieren (darf den Scan nicht stoppen).
+PORTS=$(grep -E '^[0-9]+/(tcp|udp)[[:space:]]+open' "$OUTPUT_FILE" | awk '{print $1}' | paste -sd, - || true)
+python3 "$(dirname "$0")/python/lab_events.py" --tool nmap --action scan \
+    --target "$TARGET" --result "offen: ${PORTS:-keine}" --status info || true

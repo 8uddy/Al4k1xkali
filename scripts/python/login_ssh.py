@@ -11,6 +11,12 @@ import getpass
 
 import paramiko
 
+try:
+    from lab_events import log_event
+except Exception:  # Logging ist optional, darf das Skript nie brechen.
+    def log_event(*args, **kwargs):
+        return {}
+
 
 def ssh_login(host: str, username: str, password: str = None,
               key_filename: str = None, run_update: bool = True) -> None:
@@ -25,9 +31,16 @@ def ssh_login(host: str, username: str, password: str = None,
         else:
             raise ValueError("Es muss entweder ein Passwort oder ein Key-Dateiname angegeben werden.")
 
+        log_event("ssh", "login", target=host, result=f"Login ok als {username}",
+                  status="success", attack_type="ssh-login")
+
         if run_update:
             _, stdout, _ = client.exec_command("sudo apt update && sudo apt upgrade -y")
             print(stdout.read().decode("utf-8"))
+    except paramiko.AuthenticationException:
+        log_event("ssh", "login", target=host, result=f"Auth fehlgeschlagen als {username}",
+                  status="fail", attack_type="ssh-login")
+        raise
     finally:
         client.close()
 
