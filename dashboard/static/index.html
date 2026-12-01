@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Al4k1xkali — Lab-Dashboard</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --border:#30363d; --fg:#e6edf3;
+    --muted:#8b949e; --green:#3fb950; --red:#f85149; --amber:#d29922;
+    --accent:#58a6ff; --violet:#bc8cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--fg)}
+  header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);
+         position:sticky;top:0;background:var(--bg);z-index:5}
+  header h1{font-size:16px;margin:0;letter-spacing:.3px}
+  header .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  header .meta{margin-left:auto;color:var(--muted);font-size:12px}
+  main{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:16px;padding:16px;max-width:1200px;margin:0 auto}
+  @media(max-width:760px){main{grid-template-columns:1fr}}
+  section{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  section>h2{margin:0;padding:12px 14px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;
+             color:var(--muted);border-bottom:1px solid var(--border)}
+  .cards{padding:10px;display:flex;flex-direction:column;gap:8px}
+  .card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);
+        border-radius:8px;background:#0d1117}
+  .card .sdot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .sdot.running{background:var(--green);box-shadow:0 0 7px var(--green)}
+  .sdot.exited,.sdot.dead{background:var(--red)}
+  .sdot.created,.sdot.restarting{background:var(--amber)}
+  .card .info{min-width:0}
+  .card .name{font-weight:600}
+  .card .role{color:var(--muted);font-size:12px}
+  .card .ports{margin-left:auto;color:var(--accent);font-size:11px;font-family:ui-monospace,monospace;text-align:right}
+  .badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:10px;border:1px solid var(--border);color:var(--muted)}
+  .feed{max-height:70vh;overflow:auto;padding:4px 0}
+  .ev{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:baseline;
+      padding:9px 14px;border-bottom:1px solid #21262d}
+  .ev:last-child{border-bottom:none}
+  .ev .t{color:var(--muted);font-size:11px;font-family:ui-monospace,monospace}
+  .ev .msg b{color:var(--fg)} .ev .msg{min-width:0}
+  .ev .tgt{color:var(--violet)}
+  .ev.success .tag{color:var(--green)} .ev.fail .tag{color:var(--red)}
+  .ev .tag{font-size:11px}
+  .src{font-size:10px;padding:1px 5px;border-radius:8px;margin-left:6px}
+  .src.observed{background:#2d2a12;color:var(--amber)} .src.script{background:#12261a;color:var(--green)}
+  .kb{white-space:nowrap}
+  .kb a{color:var(--accent);text-decoration:none;font-size:12px}
+  .kb a:hover{text-decoration:underline}
+  .empty{padding:18px 14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="live"></span>
+  <h1>Al4k1xkali · Lab-Dashboard</h1>
+  <span class="meta" id="meta">verbinde…</span>
+</header>
+<main>
+  <section>
+    <h2>Instanzen</h2>
+    <div class="cards" id="cards"><div class="empty">warte auf Status…</div></div>
+  </section>
+  <section>
+    <h2>Angriffe (live)</h2>
+    <div class="feed" id="feed"><div class="empty">noch keine Events</div></div>
+  </section>
+</main>
+<script>
+let CFG = {vault:"", subdir:"", kb_map:{}};
+
+function kbLink(ev){
+  const key = ev.attack_type || ev.tool || "default";
+  const note = CFG.kb_map[key] || CFG.kb_map["default"];
+  if(!note || !CFG.vault) return "";
+  const file = CFG.subdir ? CFG.subdir + "/" + note : note;
+  const uri = "obsidian://open?vault=" + encodeURIComponent(CFG.vault) +
+              "&file=" + encodeURIComponent(file);
+  return `<span class="kb"><a href="${uri}" title="Obsidian: ${note}">📖 ${note}</a></span>`;
+}
+
+function fmtTime(ts){
+  try{ return new Date(ts).toLocaleTimeString("de-DE",{hour12:false}); }catch(e){ return ""; }
+}
+
+function renderCards(list){
+  const el = document.getElementById("cards");
+  if(!list || !list.length){ el.innerHTML = '<div class="empty">keine Container</div>'; return; }
+  el.innerHTML = list.map(c => `
+    <div class="card">
+      <span class="sdot ${c.state}"></span>
+      <div class="info">
+        <div class="name">${c.name} ${c.kind==="attacker"?'<span class="badge">Angreifer</span>':''}</div>
+        <div class="role">${c.role} · ${c.state}</div>
+      </div>
+      <div class="ports">${(c.ports||[]).join("<br>")}</div>
+    </div>`).join("");
+}
+
+function addEvent(ev, prepend=true){
+  const feed = document.getElementById("feed");
+  const empty = feed.querySelector(".empty");
+  if(empty) empty.remove();
+  const status = ev.status || "info";
+  const div = document.createElement("div");
+  div.className = "ev " + status;
+  div.innerHTML = `
+    <span class="t">${fmtTime(ev.ts)}</span>
+    <span class="msg"><b>${ev.tool||"?"}</b> ${ev.action||""}
+      → <span class="tgt">${ev.target||"?"}</span>
+      ${ev.result?("· "+ev.result):""}
+      <span class="src ${ev.source||'script'}">${ev.source||'script'}</span>
+    </span>
+    <span class="tag">${kbLink(ev)}</span>`;
+  if(prepend) feed.prepend(div); else feed.appendChild(div);
+  // Feed begrenzen
+  while(feed.children.length > 200) feed.removeChild(feed.lastChild);
+}
+
+async function boot(){
+  try{ CFG = await (await fetch("/api/config")).json(); }catch(e){}
+  const es = new EventSource("/stream");
+  const meta = document.getElementById("meta");
+  const live = document.getElementById("live");
+  es.onopen = () => { meta.textContent = "live verbunden"; live.style.background="var(--green)"; };
+  es.onerror = () => { meta.textContent = "Verbindung verloren – reconnect…"; live.style.background="var(--red)"; };
+  es.onmessage = (m) => {
+    let msg; try{ msg = JSON.parse(m.data); }catch(e){ return; }
+    if(msg.type === "status") renderCards(msg.data);
+    else if(msg.type === "event") addEvent(msg.data, true);
+  };
+}
+boot();
+</script>
+</body>
+</html>
